@@ -489,3 +489,46 @@ document.addEventListener('DOMContentLoaded', async function() {
     grid.appendChild(card);
   });
 });
+
+/* ============================================
+   FAQ-AKKORDEON
+   Antworten sind standardmaessig eingeklappt, damit die
+   FAQ-Bloecke wenig Platz einnehmen. Schalten: Klick auf
+   Frage oder Nummer, Enter/Leertaste bei Tastaturfokus.
+   Ohne JS bleibt data-collapse gesetzt? Nein: das Attribut wird
+   hier gesetzt - fehlt es (JS deaktiviert), bleiben alle offen.
+   ============================================ */
+(function () {
+  var lists = document.querySelectorAll('.faq-list');
+  if (!lists.length) return;
+  var zaehler = 0;
+  Array.prototype.forEach.call(lists, function (list) {
+    list.setAttribute('data-collapse', '');
+    Array.prototype.forEach.call(list.querySelectorAll('.faq-item'), function (item) {
+      var frage = item.querySelector('.faq-q');
+      var antwort = item.querySelector('.faq-a');
+      if (!frage) return;
+      if (antwort) {
+        zaehler += 1;
+        if (!antwort.id) antwort.id = 'faq-antwort-' + zaehler;
+        frage.setAttribute('aria-controls', antwort.id);
+      }
+      frage.setAttribute('role', 'button');
+      frage.setAttribute('tabindex', '0');
+      frage.setAttribute('aria-expanded', 'false');
+      function umschalten() {
+        var offen = item.classList.toggle('is-open');
+        frage.setAttribute('aria-expanded', offen ? 'true' : 'false');
+      }
+      frage.addEventListener('click', umschalten);
+      frage.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+          e.preventDefault();
+          umschalten();
+        }
+      });
+      var num = item.querySelector('.faq-num');
+      if (num) num.addEventListener('click', umschalten);
+    });
+  });
+})();

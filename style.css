@@ -1011,8 +1011,8 @@ em {
 
 .stats-bar {
   background: var(--bg-white);
-  padding: 60px 0;
-  margin-top: 4rem;
+  padding: 48px 0;
+  margin-top: 3rem;
 }
 
 .stats-grid {
@@ -1265,7 +1265,7 @@ em {
 }
 
 section {
-  padding: 100px 0;
+  padding: 76px 0;
 }
 
 @media (max-width: 768px) {
@@ -1829,7 +1829,7 @@ section {
 
 .contact {
   background: transparent;
-  padding: 80px 0 0;
+  padding: 60px 0 0;
   position: relative;
   z-index: 2;
   margin-bottom: -200px;
@@ -2169,7 +2169,7 @@ section {
    ============================================ */
 
 .page-body {
-  padding: 90px 0;
+  padding: 68px 0;
 }
 
 .page-body-alt {
@@ -4890,7 +4890,7 @@ h1 em, h2 em, h3 em, h4 em { font-style: normal; font-weight: inherit; color: va
   position: relative;
   height: auto;
   min-height: 0;
-  padding: calc(var(--topbar-height) + 104px + 56px) 0 0;
+  padding: calc(var(--topbar-height) + 96px + 32px) 0 0;
   overflow: hidden;
   background: linear-gradient(90deg, var(--bg) 0%, var(--bg) 58%, #E6E2DB 58%, #E6E2DB 100%);
 }
@@ -5271,4 +5271,53 @@ h1 em, h2 em, h3 em, h4 em { font-style: normal; font-weight: inherit; color: va
   .nav::after { animation: none !important; transition: none !important; }
   .nav.scrolled::after { transform: scaleX(1); opacity: 0.6; }
   .nav-cta, .nav-link, .nav-logo-text::after { transition-duration: 0.01ms !important; }
+}
+
+/* ============================================
+   FAQ-AKKORDEON – Antworten standardmaessig eingeklappt
+   Die FAQ-Bloecke sollen wenig Platz einnehmen. Die Antworten
+   bleiben im DOM (SEO), ohne JS fehlt data-collapse und alles
+   bleibt offen. Schalter: Frage oder Nummer klicken / Enter.
+   ============================================ */
+.faq-item .faq-q {
+  position: relative;
+  cursor: pointer;
+  padding-right: 42px;
+  -webkit-tap-highlight-color: transparent;
+}
+.faq-item .faq-q:hover { color: var(--primary); }
+.faq-item .faq-q::after {
+  content: "+";
+  position: absolute;
+  right: 0;
+  top: -2px;
+  font-size: 1.6rem;
+  line-height: 1.2;
+  font-weight: 400;
+  color: var(--primary);
+  transition: transform var(--transition);
+}
+.faq-item.is-open .faq-q::after { transform: rotate(45deg); }
+.faq-item .faq-num { cursor: pointer; }
+.faq-item .faq-a {
+  margin-top: 0;
+  transition: max-height 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+              opacity 0.3s ease,
+              margin-top 0.3s ease;
+}
+.faq-list[data-collapse] .faq-a {
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  margin-top: 0;
+}
+.faq-list[data-collapse] .faq-item.is-open .faq-a {
+  max-height: 640px;
+  opacity: 1;
+  margin-top: 0.5rem;
+}
+.faq-item .faq-q:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 4px;
+  border-radius: 4px;
 }
