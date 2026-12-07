@@ -2201,6 +2201,10 @@ section {
   object-fit: cover;
   display: block;
 }
+/* Nachlass-Splitbild: Hochformat oben verankern, damit der Kopf
+   nicht vom 586x520-Ausschnitt abgeschnitten wird */
+.split-img-top img { object-position: center top; }
+
 
 .split-txt h2 {
   font-family: var(--font-serif);
