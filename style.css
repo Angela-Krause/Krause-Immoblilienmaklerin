@@ -1937,6 +1937,7 @@ section {
   height: 80px;
   border-radius: 50%;
   object-fit: cover;
+  object-position: top;
 }
 
 .contact-person-info h4 {
