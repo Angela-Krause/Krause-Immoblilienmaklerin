@@ -339,9 +339,80 @@ document.addEventListener('DOMContentLoaded', () => {
       document.body.classList.remove('no-scroll');
     }
 
+    /* -- BOTTIMMO-WIDGET (wiederhergestellt, Stand der Alt-Fassung) --
+       Das Skript wird erst beim ersten Klick geladen: kein Request an einen
+       Drittanbieter, bevor jemand wirklich einen Ratgeber anfordert.
+       Schlaegt der Ladevorgang fehl, faellt das bestehende E-Mail-Modal an. */
+    let btmPromise = null;
+    function ensureBottimmo() {
+      if (window.customElements && customElements.get('btm-widget')) return Promise.resolve();
+      if (btmPromise) return btmPromise;
+      btmPromise = new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = 'https://components.bottimmo.com/components/6926bbda3281069eaaca1c9d/btm-widget/de-DE';
+        s.async = true;
+        s.onload = () => {
+          if (!window.customElements) { reject(new Error('Custom Elements fehlen')); return; }
+          Promise.race([
+            customElements.whenDefined('btm-widget'),
+            new Promise((_, rej) => setTimeout(() => rej(new Error('Timeout')), 6000))
+          ]).then(resolve, reject);
+        };
+        s.onerror = () => reject(new Error('Widget-Skript nicht erreichbar'));
+        document.head.appendChild(s);
+      });
+      return btmPromise;
+    }
+    function openBottimmo(widget, slug, listType, fallbackTitle) {
+      ensureBottimmo().then(() => {
+        let overlay = document.getElementById('btm-overlay');
+        let modal = document.getElementById('btm-modal');
+        if (!overlay) {
+          overlay = document.createElement('div');
+          overlay.id = 'btm-overlay';
+          overlay.style.cssText = 'display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9998;align-items:center;justify-content:center;padding:1rem;';
+          modal = document.createElement('div');
+          modal.id = 'btm-modal';
+          modal.style.cssText = 'background:#fff;border-radius:12px;padding:2rem;max-width:480px;width:100%;position:relative;z-index:9999;max-height:90vh;overflow:auto;';
+          const closeBtn = document.createElement('button');
+          closeBtn.type = 'button';
+          closeBtn.innerHTML = '&times;';
+          closeBtn.setAttribute('aria-label', 'Schliessen');
+          closeBtn.style.cssText = 'position:absolute;top:.5rem;right:.9rem;background:none;border:none;font-size:1.8rem;cursor:pointer;color:#666;line-height:1;';
+          const schliessen = () => {
+            overlay.style.display = 'none';
+            const w = modal.querySelector('btm-widget');
+            if (w) w.remove();
+          };
+          closeBtn.addEventListener('click', schliessen);
+          overlay.addEventListener('click', (e) => { if (e.target === overlay) schliessen(); });
+          document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && overlay.style.display === 'flex') schliessen();
+          });
+          modal.appendChild(closeBtn);
+          overlay.appendChild(modal);
+          document.body.appendChild(overlay);
+        }
+        const w = document.createElement('btm-widget');
+        w.setAttribute('widget', widget);
+        if (slug) w.setAttribute('slug', slug);
+        if (listType) w.setAttribute('list-type', listType);
+        modal.appendChild(w);
+        overlay.style.display = 'flex';
+      }).catch(() => {
+        openRatgeber(fallbackTitle || 'Ratgeber');
+      });
+    }
+
     document.querySelectorAll('.ratgeber-card').forEach(card => {
       card.addEventListener('click', () => {
-        openRatgeber(card.getAttribute('data-ratgeber') || 'Ratgeber');
+        const title = card.getAttribute('data-ratgeber') || 'Ratgeber';
+        const widget = card.getAttribute('data-btm-widget');
+        if (widget) {
+          openBottimmo(widget, card.getAttribute('data-btm-slug'), card.getAttribute('data-btm-listtype'), title);
+        } else {
+          openRatgeber(title);
+        }
       });
     });
 
